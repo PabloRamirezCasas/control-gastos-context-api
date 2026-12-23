@@ -1,34 +1,42 @@
 import AmountDisplay from "./AmountDisplay"
+import { useBudget } from "../hooks/useBudget"
+import { useMemo } from "react"
 
 export default function BudgetTracker() {
-  return (
-    <>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <img src="/grafico.jpg" alt="Gráfica de gastos" />
-            <div className="flex flex-col justify-center items-center gap-8">
-                <button type="button"
-                        className="bg-pink-600 w-full p-2 text-white uppercase font-bold rounded-lg cursor-pointer"
-                >
-                    Resetear app
-                </button>
-                 <AmountDisplay
-                    label = 'Presupuesto'
-                    amount={300}
-                />
 
-                <AmountDisplay
-                    label = 'Disponible'
-                    amount={200}
-                />
-                
-                <AmountDisplay
-                    label = 'Gastado'
-                    amount={100}
-                />
+    const {state} = useBudget()
+    const totalExpenses = useMemo( () => state.expenses.reduce( (total, expense) => total += expense.amount ,0), [state.expenses])
+    const remainingBudget = state.budget - totalExpenses
+    return (
+
+        
+        <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <img src="/grafico.jpg" alt="Gráfica de gastos" />
+                <div className="flex flex-col justify-center items-center gap-8">
+                    <button type="button"
+                            className="bg-pink-600 w-full p-2 text-white uppercase font-bold rounded-lg cursor-pointer"
+                    >
+                        Resetear app
+                    </button>
+                    <AmountDisplay
+                        label = 'Presupuesto'
+                        amount={state.budget}
+                    />
+
+                    <AmountDisplay
+                        label = 'Disponible'
+                        amount={remainingBudget}
+                    />
+                    
+                    <AmountDisplay
+                        label = 'Gastado'
+                        amount={totalExpenses}
+                    />
+                </div>
+            
             </div>
-           
-        </div>
-    </>
-    
-  )
+        </>
+        
+    )
 }
