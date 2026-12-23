@@ -9,7 +9,7 @@
 
 > **Nota:** La aplicación centraliza el estado global combinando **Context API** y **`useReducer`** (`BudgetContext`, `BudgetProvider` y el hook `useBudget`), con tipado estricto (`Expense`, `DraftExpense`, `Category`, `Value`) y helpers nativos (`Intl.NumberFormat`, `Intl.DateTimeFormat`).
 
-**[🔗 Ver Demo en Vivo](https://symphonious-bublanina-22c12c.netlify.app)**
+**[🔗 Ver Demo en Vivo](https://control-gastos-context-api-ts.netlify.app/)**
 
 ![Estado del Proyecto](https://img.shields.io/badge/Estado-Completado-green)
 ![React 19](https://img.shields.io/badge/React-19-blue)
