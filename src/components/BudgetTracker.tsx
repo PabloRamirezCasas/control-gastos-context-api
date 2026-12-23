@@ -1,21 +1,31 @@
+import { CircularProgressbar, buildStyles } from "react-circular-progressbar"
 import AmountDisplay from "./AmountDisplay"
 import { useBudget } from "../hooks/useBudget"
-import { useMemo } from "react"
-
+import 'react-circular-progressbar/dist/styles.css'
 export default function BudgetTracker() {
 
-    const {state} = useBudget()
-    const totalExpenses = useMemo( () => state.expenses.reduce( (total, expense) => total += expense.amount ,0), [state.expenses])
-    const remainingBudget = state.budget - totalExpenses
+   const {state, remainingBudget, totalExpenses, dispatch} = useBudget()
+
+   const percentage = state.budget > 0 ? +((totalExpenses / state.budget) *100).toFixed(1) : 0
     return (
 
         
         <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <img src="/grafico.jpg" alt="Gráfica de gastos" />
+                <CircularProgressbar
+                    value={percentage}
+                    styles={buildStyles({ 
+                        pathColor: percentage === 100 ? '#DC2626' : '#3B82F6', 
+                        trailColor: '#F5F5F5', 
+                        textSize: '8', 
+                        textColor: percentage === 100 ? '#DC2626' : '#3B82F6' 
+                    })}
+                    text={`${percentage}% Gastado`}
+                />
                 <div className="flex flex-col justify-center items-center gap-8">
                     <button type="button"
                             className="bg-pink-600 w-full p-2 text-white uppercase font-bold rounded-lg cursor-pointer"
+                            onClick={() => dispatch({type: 'reset-app'})}
                     >
                         Resetear app
                     </button>

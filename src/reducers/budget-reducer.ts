@@ -1,5 +1,5 @@
 import {v4 as uuidv4} from 'uuid'
-import type { DraftExpense, Expense } from "../types"
+import type { Category, DraftExpense, Expense } from "../types"
 
 
 export type BudgetActions = 
@@ -9,7 +9,9 @@ export type BudgetActions =
 {type: 'add-expense', payload: {expense: DraftExpense}} |
 {type: 'remove-expense', payload: {id: Expense['id']}} |
 {type: 'get-expense-by-id', payload:{ id: Expense['id']} } |
-{type: 'update-expense', payload: {expense: Expense}}
+{type: 'update-expense', payload: {expense: Expense}} |
+{type: 'reset-app'} |
+{type: 'add-filter-category', payload: {id: Category['id']}} 
 
 
 export type BudgetState = {
@@ -17,6 +19,7 @@ export type BudgetState = {
     modal : boolean,
     expenses : Expense [],
     editingId: Expense['id'] | null
+    currentCategory: Category['id']
 }
 
 const initialBudget = () :number => {
@@ -33,7 +36,8 @@ export const initialState: BudgetState = {
     budget: initialBudget(),
     modal : false,
     expenses: initialExpenses(),
-    editingId: ''
+    editingId: '',
+    currentCategory: ''
 }
 
 const createExpense = (draftExpense: DraftExpense) : Expense => {
@@ -67,6 +71,7 @@ export const budgetReducer = (
                 ...state,
                 modal: false,
                 editingId: ''
+               
             }
         }
 
@@ -102,6 +107,21 @@ export const budgetReducer = (
                 expense),
                 editingId : '',
                 modal: false
+            }
+        }
+
+        if(actions.type === 'reset-app') {
+           return {
+                ...state,
+                budget: 0,
+                expenses: []
+           }
+        }
+
+        if(actions.type === 'add-filter-category'){
+            return{
+                ...state,
+                currentCategory: actions.payload.id
             }
         }
     return state

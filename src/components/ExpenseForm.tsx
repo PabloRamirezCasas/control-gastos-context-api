@@ -30,6 +30,8 @@ export default function ExpenseForm() {
     }
 
     const [error, setError] = useState('')
+    const [previousAmount, setPreviousAmount] = useState(0)
+    const {dispatch, state, remainingBudget} = useBudget()
 
     const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -39,28 +41,45 @@ export default function ExpenseForm() {
             return
         }
 
+        if((expense.amount - previousAmount) > remainingBudget){
+            setError('El gasto supera al excedente del presupuesto')
+            return
+        }
+
         if(expense.amount <= 0) {
             setError('La cantidad tiene que ser mayor a 0')
             return
         }
 
+   
+        //Agregamos o actulizamos el gasto
         if(state.editingId) {
             dispatch({type:'update-expense', payload: {expense :{...expense, id:state.editingId}}})
         }else{
             dispatch({type:"add-expense", payload: {expense}})
         }
         
+        //Reiniciamos el state
+        setExpense({
+            amount: 0,
+            category: '',
+            date: new Date(),
+            expenseName: ''
+        })
+
+        setPreviousAmount(0)
     }
 
-    const {dispatch, state} = useBudget()
+   
     
     useEffect( () => {
         if(state.editingId){
             const editingExpense = state.expenses.filter( currentExpense => currentExpense.id === state.editingId)[0]
-
+            setPreviousAmount(editingExpense.amount)
             setExpense(editingExpense)
         }
     }, [state.editingId])
+
   return (
     <form   className="space-y-5"
             onSubmit={handleSubmit}

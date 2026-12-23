@@ -1,75 +1,77 @@
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# 💸 Control de Gastos - React 19, TypeScript & Context API (Ruta MERN)
 
-Currently, two official plugins are available:
+## 📽️ Demostración del Funcionamiento
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| ➕ Gestión y Edición | 🗂️ Gráfica, Filtros y Persistencia |
+| :---: | :---: |
+| ![Gestión y edición de gastos](public/img/gestion-gastos.gif) | ![Gráfica circular y filtrado](public/img/filtros-grafica.gif) |
 
-## React Compiler
+> **Nota:** La aplicación centraliza el estado global combinando **Context API** y **`useReducer`** (`BudgetContext`, `BudgetProvider` y el hook `useBudget`), con tipado estricto (`Expense`, `DraftExpense`, `Category`, `Value`) y helpers nativos (`Intl.NumberFormat`, `Intl.DateTimeFormat`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**[🔗 Ver Demo en Vivo](https://symphonious-bublanina-22c12c.netlify.app)**
 
-## Expanding the ESLint configuration
+![Estado del Proyecto](https://img.shields.io/badge/Estado-Completado-green)
+![React 19](https://img.shields.io/badge/React-19-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Aplicación web de control de presupuesto y gastos desarrollada con **React 19**, **TypeScript**, **Vite** y **Tailwind CSS v4**, enfocada en estado predecible, cálculos derivados, validación de límites y persistencia local como parte de la formación en el Stack MERN.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🚀 Funcionalidades
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Presupuesto y Validación:** Definición inicial de presupuesto con comprobaciones derivadas mediante `useMemo`.
+- **CRUD de Gastos con Modal:** Alta, edición (hidratando el formulario con `editingId` y congelando `previousAmount`) y eliminación de gastos.
+- **Control de Sobregiro:** Validación al crear y editar para impedir superar el presupuesto disponible.
+- **Panel de Métricas y Gráfica:** Cálculo de presupuesto, gastado y disponible junto a una gráfica circular (`react-circular-progressbar`) con cambio de color al alcanzar el 100 %.
+- **Filtrado por Categoría:** Selector accesible en `FilterByCategory` conectado a `currentCategory` y evaluación de estado vacío sobre `filteredExpenses`.
+- **Persistencia en `localStorage`:** Hidratación inicial en el reducer y sincronización automática ante cambios de presupuesto y gastos.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🛠️ Conceptos Técnicos Aplicados
 
-```
+- **Context API + `useReducer`:** Acciones tipadas (`add-expense`, `delete-expense`, `get-expense-by-id`, `update-expense`, `add-filter-category`, `show-modal`, `close-modal`) y consumo limpio vía `useBudget()`.
+- **Estado Derivado y Memoización:** `totalExpenses`, `remainingBudget`, `percentage`, `categoryInfo`, `filteredExpenses` e `isEmpty` calculados sin duplicar fuentes de verdad.
+- **TypeScript:** Lookups (`Expense['id']`, `Category['id']`), tipos de dominio y manejo explícito de fechas (`Value`).
+- **Estilos y UI:** **Tailwind CSS v4**, `@heroicons/react`, `@headlessui/react`, `react-date-picker` / `react-calendar` y `react-swipeable-list`.
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## ⚠️ Notas Técnicas del Entorno
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- **Compatibilidad de `react-swipeable-list@1.10.0` con Vite/Rolldown:** En entornos ESM estrictos sin `require` global, esta versión puede lanzar errores relacionados con `prop-types`. Si ocurre en tu máquina, documenta o aísla el gesto de *swipe* (o verifica la resolución de `prop-types` y limpia la caché con `npx vite --force`).
+- **Persistencia defensiva:** Al hidratar `expenses` desde `localStorage`, conviene envolver `JSON.parse` en `try/catch` para evitar caídas si el almacenamiento está corrupto.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 💡 Aprendizajes Clave
 
-```
+El salto desde la propagación manual de *props* hacia **Context API + `useReducer`** simplificó el flujo entre `ExpenseForm`, `ExpenseDetail`, `BudgetTracker` y `FilterByCategory`.
+
+También reforzó la importancia de resetear estados transitorios (`editingId`, `previousAmount`) al cerrar el modal y de verificar el bundle final con `npm run build` antes de desplegar.
+
+## 🔧 Instalación y Uso
+
+1. **Clonar el repositorio:**
+
+   ```bash
+   git clone https://github.com/PabloRamirezCasas/control-gastos-context-api.git
+   ```
+
+2. **Acceder al directorio del proyecto:**
+
+   ```bash
+   cd control-gastos-context-api
+   ```
+
+3. **Instalar las dependencias:**
+
+   ```bash
+   npm install
+   ```
+
+4. **Iniciar el servidor de desarrollo:**
+
+   ```bash
+   npm run dev
+   ```
+
+5. **Compilar para producción:**
+
+   ```bash
+   npm run build
+   ```

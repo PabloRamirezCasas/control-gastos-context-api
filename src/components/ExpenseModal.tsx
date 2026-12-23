@@ -9,7 +9,7 @@ export default function ExpenseModal() {
   const {state, dispatch} = useBudget()
   return (
     <>
-      <div className="fixed right-5 bottom-5 flex items-center justify-center">
+      <div className="fixed right-5 bottom-20 flex items-center justify-center">
         <button
           type="button"
           onClick={() => dispatch({type:'show-modal'})}
